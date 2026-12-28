@@ -31,6 +31,11 @@ ifeq ($(platform), libounce)
 	options += $(LDFLAGS) $(LIBS)
 endif
 
+ifeq ($(platform),webos)
+	flags := $(filter-out -fopenmp,$(flags))
+	options := $(filter-out -fopenmp,$(options))
+endif
+
 obj/libretro.o: target-libretro/libretro.cpp
 obj/program.o:  target-libretro/program.cpp
 
@@ -52,4 +57,6 @@ else ifeq ($(platform),ios-arm64)
 	$(strip c++ -arch arm64 -marm -miphoneos-version-min=11.0 -isysroot $(shell xcodebuild -version -sdk iphoneos Path) -o out/bsnes_libretro_ios.dylib -shared $(objects) -lpthread -ldl)
 else ifeq ($(platform), tvos-arm64)
 	$(strip c++ -arch arm64 -marm -mtvos-version-min=11.0 -isysroot $(shell xcodebuild -version -sdk appletvos Path) -o out/bsnes_libretro_tvos.dylib -shared $(objects) -lpthread -ldl)
+else ifeq ($(platform),webos)
+	$(strip $(compiler) -o out/bsnes_libretro.so -shared $(objects) -Wl,--no-undefined -Wl,--version-script=target-libretro/link.T -Wl,-Bdynamic $(options))
 endif
