@@ -236,12 +236,12 @@ libretro-build-libounce-aarch64:
 libretro-build-webos-armv7a:
   extends:
     - .libretro-webos-armv7a-make-default
-    - .core-defs-linux
+    - .core-defs
   variables:
     compiler: arm-webos-linux-gnueabi-g++
     local: false
     platform: webos
   after_script:
     - . "$SDK_ENV"
-    - if [ ! -f "${CORENAME}_libretro.so" ]; then mv "${MAKEFILE_PATH}/${CORENAME}_libretro.so" "${CORENAME}_libretro.so"; fi
+    - mv ${MAKEFILE_PATH}/out/${CORENAME}_libretro.so ${CORENAME}_libretro.so
     - if [ "$STRIP_CORE_LIB" -eq 1 ]; then "$STRIP" --strip-unneeded "${CORENAME}_libretro.so"; fi
